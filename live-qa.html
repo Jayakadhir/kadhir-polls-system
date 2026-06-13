@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Q&A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f7f7f6;
+    --bg-tertiary: #f0efed;
+    --text: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-hint: #a0a09c;
+    --border: rgba(0,0,0,0.1);
+    --border-mid: rgba(0,0,0,0.18);
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --accent-mid: #7F77DD;
+    --danger: #D85A30;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #242422;
+      --bg-tertiary: #2c2c2a;
+      --text: #f0efed;
+      --text-secondary: #a0a09c;
+      --text-hint: #6b6b67;
+      --border: rgba(255,255,255,0.1);
+      --border-mid: rgba(255,255,255,0.18);
+      --accent: #7F77DD;
+      --accent-light: rgba(83,74,183,0.15);
+      --accent-mid: #AFA9EC;
+    }
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--danger);
+    background: rgba(216,90,48,0.1);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.2rem;
+  }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .ask-box {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .ask-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+
+  .ask-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    height: 38px;
+    padding: 0 12px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  input[type="text"]::placeholder { color: var(--text-hint); }
+
+  .btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: var(--bg-tertiary); border-color: var(--border-mid); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { opacity: 0.88; background: var(--accent); }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s;
+    margin-bottom: -1px;
+    font-family: inherit;
+  }
+
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Questions */
+  .q-list { list-style: none; }
+
+  .q-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0.9rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .q-item:first-child { border-top: 0.5px solid var(--border); }
+
+  .vote-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg);
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    cursor: pointer;
+    min-width: 42px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .vote-btn:hover { border-color: var(--accent-mid); color: var(--accent); }
+
+  .vote-btn.voted {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .vote-btn svg { width: 14px; height: 14px; }
+
+  .q-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.55;
+    padding-top: 4px;
+  }
+
+  .load-more-wrap { text-align: center; margin-top: 1rem; }
+
+  /* Polls */
+  .poll-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .poll-question {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  .poll-option {
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .option-label {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .option-pct {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .bar-bg {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-tertiary);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent-mid);
+    transition: width 0.4s ease;
+  }
+
+  .bar-fill.voted { background: var(--accent); }
+
+  .poll-meta {
+    font-size: 12px;
+    color: var(--text-hint);
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 3rem 0;
+  }
+
+  /* Add poll button area */
+  .add-poll-btn-wrap { margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Q&amp;A</span>
+  <span class="live-badge"><span class="dot"></span> Live now</span>
+</header>
+
+<main>
+  <h1 class="page-title">Live Q&amp;A</h1>
+  <p class="page-sub">Ask a question, upvote what you want answered, or vote in polls.</p>
+
+  <div class="ask-box">
+    <label for="qInput">Your question</label>
+    <div class="ask-row">
+      <input type="text" id="qInput" placeholder="Type your question…" maxlength="200" />
+      <button class="btn btn-primary" onclick="submitQuestion()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Ask
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('qa', this)">Questions</button>
+    <button class="tab" onclick="switchTab('polls', this)">Polls</button>
+  </div>
+
+  <div id="qaTab">
+    <ul class="q-list" id="qList"></ul>
+    <div class="load-more-wrap">
+      <button class="btn" id="loadMoreBtn" onclick="loadMore()">Load more</button>
+    </div>
+  </div>
+
+  <div id="pollsTab" style="display:none">
+    <div id="pollList"></div>
+  </div>
+</main>
+
+<script>
+const questions = [
+  { id:1, text:"Focus on building projects or grinding leetcode?", votes:5, voted:false },
+  { id:2, text:"hello", votes:3, voted:false },
+  { id:3, text:"What is the tradeoff between cloud hosting and self hosting?", votes:2, voted:false },
+  { id:4, text:"What is LLM?", votes:2, voted:false },
+  { id:5, text:"How to build a website?", votes:1, voted:false },
+  { id:6, text:"What is AI?", votes:1, voted:false },
+  { id:7, text:"How to build a web app?", votes:1, voted:false },
+  { id:8, text:"How do you stay updated with new frameworks?", votes:1, voted:false },
+  { id:9, text:"Best resources for learning system design?", votes:0, voted:false },
+];
+
+const polls = [
+  {
+    id:1,
+    question:"What's your biggest challenge right now?",
+    options:["Finding time to learn","Imposter syndrome","Job market","Picking the right stack"],
+    votes:[12,8,15,5], voted:null
+  },
+  {
+    id:2,
+    question:"Which tech are you most excited about in 2025?",
+    options:["AI/LLMs","Web3/Blockchain","Edge computing","AR/VR"],
+    votes:[30,4,6,10], voted:null
+  },
+  {
+    id:3,
+    question:"How do you prefer to learn new technologies?",
+    options:["Docs & tutorials","Building projects","Video courses","Pair programming"],
+    votes:[9,18,14,7], voted:null
+  }
+];
+
+let shown = 5;
+let nextId = 10;
+let currentTab = 'qa';
+
+const chevronUp = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`;
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sortedQuestions() {
+  return [...questions].sort((a, b) => b.votes - a.votes);
+}
+
+function renderQuestions() {
+  const list = document.getElementById('qList');
+  const sorted = sortedQuestions();
+  const visible = sorted.slice(0, shown);
+  if (visible.length === 0) {
+    list.innerHTML = '<li class="empty">No questions yet. Be the first to ask!</li>';
+  } else {
+    list.innerHTML = visible.map(q => `
+      <li class="q-item">
+        <button class="vote-btn ${q.voted ? 'voted' : ''}" onclick="vote(${q.id})" aria-label="Upvote">
+          ${chevronUp}
+          <span>${q.votes}</span>
+        </button>
+        <p class="q-text">${escHtml(q.text)}</p>
+      </li>
+    `).join('');
+  }
+  const btn = document.getElementById('loadMoreBtn');
+  btn.style.display = shown >= questions.length ? 'none' : 'inline-flex';
+}
+
+function renderPolls() {
+  const container = document.getElementById('pollList');
+  container.innerHTML = polls.map(p => {
+    const total = p.votes.reduce((a, b) => a + b, 0) || 1;
+    const opts = p.options.map((o, i) => {
+      const pct = Math.round(p.votes[i] / total * 100);
+      const isVoted = p.voted === i;
+      return `
+        <div class="poll-option" onclick="votePoll(${p.id}, ${i})">
+          <div class="option-row">
+            <span class="option-label">${escHtml(o)}</span>
+            <span class="option-pct">${p.voted !== null ? pct + '%' : ''}</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill ${isVoted ? 'voted' : ''}" style="width:${p.voted !== null ? pct : 0}%"></div>
+          </div>
+        </div>`;
+    }).join('');
+    const realTotal = p.votes.reduce((a, b) => a + b, 0);
+    return `
+      <div class="poll-card">
+        <p class="poll-question">${escHtml(p.question)}</p>
+        ${opts}
+        <p class="poll-meta">
+          <span>${p.voted !== null ? realTotal + ' votes' : 'Tap an option to vote'}</span>
+          ${p.voted !== null ? '<span>Tap again to undo</span>' : ''}
+        </p>
+      </div>`;
+  }).join('');
+}
+
+function vote(id) {
+  const q = questions.find(x => x.id === id);
+  if (!q) return;
+  if (q.voted) { q.votes--; q.voted = false; }
+  else { q.votes++; q.voted = true; }
+  renderQuestions();
+}
+
+function votePoll(pollId, optIdx) {
+  const p = polls.find(x => x.id === pollId);
+  if (!p) return;
+  if (p.voted === optIdx) { p.votes[optIdx]--; p.voted = null; }
+  else {
+    if (p.voted !== null) p.votes[p.voted]--;
+    p.votes[optIdx]++;
+    p.voted = optIdx;
+  }
+  renderPolls();
+}
+
+function submitQuestion() {
+  const inp = document.getElementById('qInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  questions.push({ id: nextId++, text, votes: 0, voted: false });
+  inp.value = '';
+  if (currentTab === 'qa') { shown = Math.max(shown, questions.length); renderQuestions(); }
+}
+
+function loadMore() {
+  shown += 5;
+  renderQuestions();
+}
+
+function switchTab(name, el) {
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('qaTab').style.display = name === 'qa' ? 'block' : 'none';
+  document.getElementById('pollsTab').style.display = name === 'polls' ? 'block' : 'none';
+  if (name === 'polls') renderPolls();
+}
+
+document.getElementById('qInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitQuestion();
+});
+
+renderQuestions();
+</script>
+</body>
+</html>
